@@ -1,65 +1,463 @@
 
-:root {
-    --primary: #38251F;
-    --secondary: #765447;
-    --accent: #B99A83;
-    --background: #F4E6E3;
-    --text: #38251F;
-    --border: #E8C5C5;
-    --sakura: #E8C5C5;
-}
+/* OUTFIT CREATOR */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: var(--background);
-    font-family: 'DM Sans', sans-serif;
-    color: var(--text);
+.outfit-header,
+.outfit-section {
+    max-width: 1400px;
+    margin: auto;
+    padding-left: 6%;
+    padding-right: 6%;
 }
 
 .outfit-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 35px 55px 25px;
-    gap: 20px;
+    padding-top: 50px;
+    padding-bottom: 40px;
 }
 
-.outfit-title p {
-    font-size: 16px;
-    color: var(--secondary);
+.outfit-title h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 42px;
+    color: #661c2b;
+    margin: 10px 0;
+}
+
+.outfit-title > p:last-child {
+    color: #927d7a;
+    font-size: 14px;
+}
+
+.page-label {
+    color: #ad787e;
+    font-size: 11px;
     letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 10px;
 }
-
-.outfit-header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 46px;
-    font-weight: 500;
-    color: var(--primary);
-    margin-top: 8px;
-}
-
-/* BACK BUTTON */
 
 .back-button {
     text-decoration: none;
-    color: var(--primary);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 12px 20px;
-    font-size: 15px;
-    font-weight: 600;
-    transition: 0.3s ease;
-    white-space: nowrap;
+    color: #661c2b;
+    border: 1px solid #d9b4b5;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 12px;
+    transition: 0.3s;
 }
 
 .back-button:hover {
-    background-color: var(--sakura);
+    background: #f2d6d0;
 }
 
+/* SECTION */
 
+.outfit-section {
+    padding-top: 25px;
+    padding-bottom: 45px;
+}
 
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    color: #661c2b;
+    margin: 0;
+}
+
+/* INSPIRATION CARDS */
+
+.inspiration-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.inspiration-card {
+    background: #fffaf7;
+    border: 1px solid #f0d8d2;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.inspiration-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(102, 28, 43, 0.08);
+}
+
+.inspiration-image {
+    height: 190px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.casual {
+    background: linear-gradient(135deg, #e8e3dc, #c9d6df);
+}
+
+.soft {
+    background: linear-gradient(135deg, #f8dfe7, #f5e8dc);
+}
+
+.chic {
+    background: linear-gradient(135deg, #d6d0cc, #b9a7a0);
+}
+
+.traditional {
+    background: linear-gradient(135deg, #e8c7b8, #c98c91);
+}
+
+.look-number {
+    color: #661c2b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.look-items {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    font-size: 38px;
+}
+
+.inspiration-info {
+    padding: 18px;
+}
+
+.inspiration-info h3 {
+    font-family: "Playfair Display", serif;
+    color: #661c2b;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.inspiration-info p {
+    color: #927d7a;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.inspiration-btn {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ad787e;
+    border-radius: 10px;
+    background: transparent;
+    color: #8b4c59;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.inspiration-btn:hover {
+    background: #ad787e;
+    color: white;
+}
+
+/* OUTFIT BUILDER */
+
+.outfit-builder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    background: #fffaf7;
+    border: 1px solid #f0d8d2;
+    border-radius: 22px;
+    padding: 30px;
+}
+
+.outfit-preview {
+    background: #f8e8e8;
+    border-radius: 18px;
+    padding: 25px;
+    min-height: 450px;
+}
+
+.preview-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #661c2b;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.preview-heading p {
+    margin: 0;
+}
+
+.preview-heading span {
+    font-size: 18px;
+}
+
+.preview-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.preview-slot {
+    height: 150px;
+    background: #fffaf7;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: #ad787e;
+    font-size: 12px;
+}
+
+.preview-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+    display: none;
+}
+
+.preview-slot img.show {
+    display: block;
+}
+
+.preview-slot span.hide {
+    display: none;
+}
+
+.preview-note {
+    text-align: center;
+    color: #927d7a;
+    font-size: 11px;
+    margin-top: 25px;
+}
+
+/* CLOTHING SELECTION */
+
+.clothing-selection {
+    padding: 10px 0;
+}
+
+.selection-heading h3 {
+    font-family: "Playfair Display", serif;
+    color: #661c2b;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.selection-heading p {
+    color: #927d7a;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.select-group {
+    margin-bottom: 16px;
+}
+
+.select-group label,
+.save-outfit label {
+    display: block;
+    color: #661c2b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.select-group select,
+.save-outfit input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #ead0d0;
+    border-radius: 10px;
+    background: #fffaf7;
+    color: #661c2b;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.select-group select:focus,
+.save-outfit input:focus {
+    border-color: #ad787e;
+}
+
+/* SAVE OUTFIT */
+
+.save-outfit {
+    margin-top: 25px;
+}
+
+.save-outfit input {
+    margin-bottom: 12px;
+}
+
+.save-button,
+.secondary-button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.save-button {
+    width: 100%;
+    background: #ad787e;
+    color: white;
+}
+
+.save-button:hover {
+    background: #8b4c59;
+}
+
+.secondary-button {
+    background: #f2d6d0;
+    color: #661c2b;
+}
+
+.secondary-button:hover {
+    background: #e8c0bd;
+}
+
+#message {
+    color: #8b4c59;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* SAVED OUTFITS */
+
+.saved-outfits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.saved-outfit-card {
+    background: #fffaf7;
+    border: 1px solid #f0d8d2;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.saved-outfit-card h3 {
+    font-family: "Playfair Display", serif;
+    color: #661c2b;
+    margin-bottom: 15px;
+}
+
+.saved-outfit-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.saved-outfit-items span {
+    background: #f8e8e8;
+    color: #8b4c59;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+}
+
+.saved-outfit-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.saved-outfit-actions button {
+    flex: 1;
+    border: 1px solid #ad787e;
+    background: transparent;
+    color: #8b4c59;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+    transition: 0.3s;
+}
+
+.saved-outfit-actions button:hover {
+    background: #ad787e;
+    color: white;
+}
+
+.empty-message {
+    color: #927d7a;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .inspiration-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .outfit-builder {
+        grid-template-columns: 1fr;
+    }
+
+    .saved-outfits-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .outfit-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .outfit-title h1 {
+        font-size: 32px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .inspiration-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .saved-outfits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .outfit-builder {
+        padding: 18px;
+    }
+
+    .outfit-preview {
+        padding: 18px;
+    }
+
+    .secondary-button {
+        width: 100%;
+    }
+}

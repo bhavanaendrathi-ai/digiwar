@@ -1,293 +1,507 @@
 
-const clothes = JSON.parse(localStorage.getItem("clothes")) || [];
-let savedOutfits = JSON.parse(localStorage.getItem("savedOutfits")) || [];
+const outfitForm = document.getElementById("outfitForm");
+const imageInput = document.getElementById("outfitImages");
+const previewGrid = document.getElementById("previewGrid");
+const outfitGrid = document.getElementById("outfitGrid");
+const emptyState = document.getElementById("emptyState");
 
-const selects = {
-    top: document.getElementById("topSelect"),
-    bottom: document.getElementById("bottomSelect"),
-    dress: document.getElementById("dressSelect"),
-    shoes: document.getElementById("shoesSelect"),
-    accessories: document.getElementById("accessoriesSelect")
-};
+let selectedImages = [];
+let currentFilter = "all";
 
-const preview = {
-    top: document.getElementById("previewTop"),
-    bottom: document.getElementById("previewBottom"),
-    dress: document.getElementById("previewDress"),
-    shoes: document.getElementById("previewShoes"),
-    accessories: document.getElementById("previewAccessories")
-};
+let outfits = JSON.parse(localStorage.getItem("savedOutfits")) || [];
 
-const placeholders = {
-    top: document.getElementById("topPlaceholder"),
-    bottom: document.getElementById("bottomPlaceholder"),
-    dress: document.getElementById("dressPlaceholder"),
-    shoes: document.getElementById("shoesPlaceholder"),
-    accessories: document.getElementById("accessoriesPlaceholder")
-};
+// SAVE OUTFITS
 
-const categories = {
-    top: ["top", "shirt", "t-shirt", "tshirt", "blouse"],
-    bottom: ["bottom", "jeans", "pants", "trousers", "skirt", "shorts"],
-    dress: ["dress", "traditional wear", "kurti", "saree"],
-    shoes: ["shoes", "footwear"],
-    accessories: ["accessories", "accessory"]
-};
+function saveOutfits() {
 
-const message = document.getElementById("message");
+    try {
 
-function getCategory(item) {
-    return item.category.toLowerCase().trim();
-}
+        localStorage.setItem("savedOutfits", JSON.stringify(outfits));
+        return true;
 
-function getItems(type) {
-    return clothes.filter(function(item) {
-        return categories[type].includes(getCategory(item));
-    });
-}
+    } catch (error) {
 
-function fillSelect(select, items) {
-    items.forEach(function(item) {
-        const option = document.createElement("option");
+        alert("Storage is full. Try smaller or fewer images.");
+        return false;
 
-        option.value = item.id;
-        option.textContent = item.name;
-
-        select.appendChild(option);
-    });
-}
-
-fillSelect(selects.top, getItems("top"));
-fillSelect(selects.bottom, getItems("bottom"));
-fillSelect(selects.dress, getItems("dress"));
-fillSelect(selects.shoes, getItems("shoes"));
-fillSelect(selects.accessories, getItems("accessories"));
-
-function getClothing(id) {
-    return clothes.find(function(item) {
-        return String(item.id) === String(id);
-    });
-}
-
-function updatePreview() {
-    Object.keys(selects).forEach(function(key) {
-        const item = getClothing(selects[key].value);
-
-        if (item && item.image) {
-            preview[key].src = item.image;
-            preview[key].classList.add("show");
-            placeholders[key].classList.add("hide");
-        } else {
-            preview[key].src = "";
-            preview[key].classList.remove("show");
-            placeholders[key].classList.remove("hide");
-        }
-    });
-}
-
-Object.values(selects).forEach(function(select) {
-    select.addEventListener("change", updatePreview);
-});
-
-function getSelectedItems() {
-    return {
-        top: selects.top.value,
-        bottom: selects.bottom.value,
-        dress: selects.dress.value,
-        shoes: selects.shoes.value,
-        accessories: selects.accessories.value
-    };
-}
-
-function selectRandom(select, items) {
-    if (items.length === 0) {
-        select.value = "";
-        return;
     }
 
-    const randomItem = items[Math.floor(Math.random() * items.length)];
-
-    select.value = String(randomItem.id);
 }
 
-function randomOutfit() {
-    const dresses = getItems("dress");
+// COMPRESS IMAGES
 
-    selects.top.value = "";
-    selects.bottom.value = "";
-    selects.dress.value = "";
+function compressImage(file) {
 
-    if (dresses.length > 0 && Math.random() < 0.5) {
-        selectRandom(selects.dress, dresses);
-    } else {
-        selectRandom(selects.top, getItems("top"));
-        selectRandom(selects.bottom, getItems("bottom"));
-    }
+    return new Promise(function(resolve, reject) {
 
-    selectRandom(selects.shoes, getItems("shoes"));
-    selectRandom(selects.accessories, getItems("accessories"));
+        const reader = new FileReader();
 
-    updatePreview();
+        reader.onload = function(event) {
+
+            const image = new Image();
+
+            image.onload = function() {
+
+                const canvas = document.createElement("canvas");
+
+                const maxSize = 700;
+
+                let width = image.width;
+                let height = image.height;
+
+                if (width > height && width > maxSize) {
+
+                    height = height * maxSize / width;
+                    width = maxSize;
+
+                } else if (height > maxSize) {
+
+                    width = width * maxSize / height;
+                    height = maxSize;
+
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const context = canvas.getContext("2d");
+
+                context.drawImage(image, 0, 0, width, height);
+
+                resolve(canvas.toDataURL("image/jpeg", 0.7));
+
+            };
+
+            image.onerror = reject;
+            image.src = event.target.result;
+
+        };
+
+        reader.onerror = reject;
+
+        reader.readAsDataURL(file);
+
+    });
+
 }
 
-document.getElementById("randomBtn").addEventListener("click", randomOutfit);
+// OPEN CREATOR
 
-function tryStyle(style) {
-    selects.top.value = "";
-    selects.bottom.value = "";
-    selects.dress.value = "";
+function openCreator() {
 
-    if (style === "traditional") {
-        const traditional = clothes.filter(function(item) {
-            return getCategory(item) === "traditional wear";
-        });
-
-        selectRandom(selects.dress, traditional);
-    } else if (style === "soft") {
-        selectRandom(selects.top, getItems("top"));
-        selectRandom(selects.bottom, getItems("bottom"));
-    } else {
-        selectRandom(selects.top, getItems("top"));
-        selectRandom(selects.bottom, getItems("bottom"));
-    }
-
-    selectRandom(selects.shoes, getItems("shoes"));
-    selectRandom(selects.accessories, getItems("accessories"));
-
-    updatePreview();
-
-    document.getElementById("outfitBuilder").scrollIntoView({
+    document.querySelector(".add-container").scrollIntoView({
         behavior: "smooth"
     });
+
 }
 
-document.querySelectorAll(".inspiration-btn").forEach(function(button) {
-    button.addEventListener("click", function() {
-        tryStyle(button.dataset.style);
+// IMAGE UPLOAD
+
+imageInput.addEventListener("change", function() {
+
+    const files = Array.from(imageInput.files);
+
+    const validFiles = files.filter(function(file) {
+        return file.type.startsWith("image/");
     });
+
+    if (validFiles.length !== files.length) {
+        alert("Please select image files only.");
+    }
+
+    if (selectedImages.length + validFiles.length > 6) {
+
+        alert("You can upload a maximum of 6 pictures.");
+
+        imageInput.value = "";
+        return;
+
+    }
+
+    selectedImages = selectedImages.concat(validFiles);
+
+    imageInput.value = "";
+
+    displayPreview();
+
 });
 
-function saveOutfit() {
-    const name = document.getElementById("outfitName").value.trim();
-    const items = getSelectedItems();
+// IMAGE PREVIEW
 
-    if (name === "") {
-        message.textContent = "Please give your outfit a name.";
-        return;
-    }
+function displayPreview() {
 
-    const hasItems = Object.values(items).some(function(id) {
-        return id !== "";
+    previewGrid.innerHTML = "";
+
+    selectedImages.forEach(function(file, index) {
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+
+            const item = document.createElement("div");
+
+            item.className = "preview-item";
+
+            const image = document.createElement("img");
+
+            image.src = event.target.result;
+
+            const removeButton = document.createElement("button");
+
+            removeButton.className = "remove-preview";
+            removeButton.textContent = "×";
+            removeButton.type = "button";
+
+            removeButton.addEventListener("click", function() {
+
+                selectedImages.splice(index, 1);
+
+                displayPreview();
+
+            });
+
+            item.appendChild(image);
+            item.appendChild(removeButton);
+
+            previewGrid.appendChild(item);
+
+        };
+
+        reader.readAsDataURL(file);
+
     });
 
-    if (!hasItems) {
-        message.textContent = "Please select at least one clothing item.";
-        return;
-    }
-
-    const outfit = {
-        id: Date.now(),
-        name: name,
-        items: items
-    };
-
-    savedOutfits.push(outfit);
-
-    localStorage.setItem("savedOutfits", JSON.stringify(savedOutfits));
-
-    document.getElementById("outfitName").value = "";
-
-    message.textContent = "Your outfit has been saved!";
-
-    displaySavedOutfits();
 }
 
-document.getElementById("saveOutfitBtn").addEventListener("click", saveOutfit);
+// SAVE OUTFIT
 
-function displaySavedOutfits() {
-    const container = document.getElementById("savedOutfitsContainer");
+outfitForm.addEventListener("submit", async function(event) {
 
-    container.innerHTML = "";
+    event.preventDefault();
 
-    if (savedOutfits.length === 0) {
-        container.innerHTML = `
-            <p class="empty-message">
-                No saved outfits yet. Create your first look!
-            </p>
-        `;
+    const name = document.getElementById("outfitName").value.trim();
+
+    const category = document.getElementById("outfitCategory").value;
+
+    const description = document.getElementById("outfitDescription").value.trim();
+
+    if (selectedImages.length === 0) {
+
+        alert("Please upload at least one picture.");
+
         return;
+
     }
 
-    savedOutfits.forEach(function(outfit) {
-        const card = document.createElement("div");
-        card.className = "saved-outfit-card";
+    const submitButton = outfitForm.querySelector(".save-button");
 
-        const title = document.createElement("h3");
-        title.textContent = outfit.name;
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving...";
 
-        const itemsContainer = document.createElement("div");
-        itemsContainer.className = "saved-outfit-items";
+    try {
 
-        Object.values(outfit.items).forEach(function(id) {
-            const item = getClothing(id);
+        const imageData = await Promise.all(
 
-            if (item) {
-                const tag = document.createElement("span");
-                tag.textContent = item.name;
+            selectedImages.map(function(file) {
+                return compressImage(file);
+            })
 
-                itemsContainer.appendChild(tag);
-            }
+        );
+
+        const newOutfit = {
+
+            id: Date.now(),
+
+            name: name,
+
+            category: category,
+
+            description: description,
+
+            images: imageData,
+
+            favorite: false
+
+        };
+
+        outfits.push(newOutfit);
+
+        if (saveOutfits()) {
+
+            outfitForm.reset();
+
+            selectedImages = [];
+
+            previewGrid.innerHTML = "";
+
+            displayOutfits();
+
+            alert("Your outfit has been saved!");
+
+        } else {
+
+            outfits.pop();
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to process images. Please try again.");
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Save Outfit";
+
+    }
+
+});
+
+// CLEAR FORM
+
+outfitForm.addEventListener("reset", function() {
+
+    selectedImages = [];
+
+    previewGrid.innerHTML = "";
+
+    document.getElementById("formMessage").textContent = "";
+
+});
+
+// DISPLAY OUTFITS
+
+function displayOutfits() {
+
+    outfitGrid.innerHTML = "";
+
+    document.getElementById("totalOutfits").textContent = outfits.length;
+
+    document.getElementById("favoriteOutfits").textContent =
+        outfits.filter(function(outfit) {
+            return outfit.favorite;
+        }).length;
+
+    let filteredOutfits = outfits;
+
+    if (currentFilter === "favorite") {
+
+        filteredOutfits = outfits.filter(function(outfit) {
+            return outfit.favorite;
         });
 
+    }
+
+    if (filteredOutfits.length === 0) {
+
+        emptyState.style.display = "block";
+
+        if (currentFilter === "favorite" && outfits.length > 0) {
+
+            emptyState.querySelector("h3").textContent = "No favourite outfits yet";
+
+            emptyState.querySelector("p").textContent =
+                "Tap the heart to add outfits to your favourites.";
+
+        } else {
+
+            emptyState.querySelector("h3").textContent = "No outfits created yet";
+
+            emptyState.querySelector("p").textContent =
+                "Your personal lookbook starts here.";
+
+        }
+
+    } else {
+
+        emptyState.style.display = "none";
+
+    }
+
+    filteredOutfits.forEach(function(outfit) {
+
+        const card = document.createElement("div");
+
+        card.className = "outfit-card";
+
+        // IMAGE COLLAGE
+
+        const collage = document.createElement("div");
+
+        collage.className = "outfit-collage";
+
+        outfit.images.forEach(function(src) {
+
+            const image = document.createElement("img");
+
+            image.src = src;
+            image.alt = outfit.name;
+
+            collage.appendChild(image);
+
+        });
+
+        // OUTFIT DETAILS
+
+        const info = document.createElement("div");
+
+        info.className = "outfit-info";
+
+        const details = document.createElement("div");
+
+        const title = document.createElement("h3");
+
+        title.textContent = outfit.name;
+
+        const category = document.createElement("p");
+
+        category.className = "outfit-category";
+
+        category.textContent = outfit.category;
+
+        const description = document.createElement("p");
+
+        description.className = "outfit-category";
+
+        description.textContent = outfit.description || "";
+
+        details.appendChild(title);
+        details.appendChild(category);
+        details.appendChild(description);
+
+        // ACTION BUTTONS
+
         const actions = document.createElement("div");
-        actions.className = "saved-outfit-actions";
 
-        const wearButton = document.createElement("button");
-        wearButton.textContent = "Wear this";
+        actions.className = "outfit-actions";
 
-        wearButton.addEventListener("click", function() {
-            loadOutfit(outfit);
+        const favoriteButton = document.createElement("button");
+
+        favoriteButton.className = "favorite-btn";
+
+        favoriteButton.textContent = outfit.favorite ? "♥" : "♡";
+
+        favoriteButton.title = "Toggle favourite";
+
+        favoriteButton.addEventListener("click", function() {
+
+            toggleFavorite(outfit.id);
+
         });
 
         const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
+
+        deleteButton.className = "delete-btn";
+
+        deleteButton.textContent = "×";
+
+        deleteButton.title = "Delete outfit";
 
         deleteButton.addEventListener("click", function() {
+
             deleteOutfit(outfit.id);
+
         });
 
-        actions.appendChild(wearButton);
+        actions.appendChild(favoriteButton);
         actions.appendChild(deleteButton);
 
-        card.appendChild(title);
-        card.appendChild(itemsContainer);
-        card.appendChild(actions);
+        info.appendChild(details);
+        info.appendChild(actions);
 
-        container.appendChild(card);
+        card.appendChild(collage);
+        card.appendChild(info);
+
+        outfitGrid.appendChild(card);
+
     });
+
 }
 
-function loadOutfit(outfit) {
-    Object.keys(selects).forEach(function(key) {
-        selects[key].value = outfit.items[key] || "";
+// FAVOURITES
+
+function toggleFavorite(id) {
+
+    const previousOutfits = outfits;
+
+    outfits = outfits.map(function(outfit) {
+
+        if (outfit.id === id) {
+
+            outfit.favorite = !outfit.favorite;
+
+        }
+
+        return outfit;
+
     });
 
-    updatePreview();
+    if (saveOutfits()) {
 
-    document.getElementById("outfitBuilder").scrollIntoView({
-        behavior: "smooth"
-    });
+        displayOutfits();
+
+    } else {
+
+        outfits = previousOutfits;
+
+    }
+
 }
+
+// DELETE OUTFIT
 
 function deleteOutfit(id) {
-    savedOutfits = savedOutfits.filter(function(outfit) {
+
+    const confirmation = confirm(
+        "Are you sure you want to delete this outfit?"
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    const previousOutfits = outfits;
+
+    outfits = outfits.filter(function(outfit) {
+
         return outfit.id !== id;
+
     });
 
-    localStorage.setItem("savedOutfits", JSON.stringify(savedOutfits));
+    if (saveOutfits()) {
 
-    displaySavedOutfits();
+        displayOutfits();
+
+    } else {
+
+        outfits = previousOutfits;
+
+    }
+
 }
 
-displaySavedOutfits();
-updatePreview();
+// FILTER BUTTONS
+
+document.querySelectorAll(".filter-btn").forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".filter-btn").forEach(function(btn) {
+
+            btn.classList.remove("active");
+
+        });
+
+        button.classList.add("active");
+
+        currentFilter = button.dataset.filter;
+
+        displayOutfits();
+
+    });
+
+});
+
+// INITIAL DISPLAY
+
+displayOutfits();
